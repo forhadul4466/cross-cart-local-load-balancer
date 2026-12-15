@@ -238,7 +238,7 @@ Default: 5 backends every ~10s with concurrency 2 and jitter. Do not set a very 
 Set the **server-side** Vercel environment variable:
 
 ```text
-GATEWAY_ORIGIN=https://your-lccg-lb.onrender.com
+GATEWAY_ORIGIN=https://cross-cart-local-load-balancer.onrender.com
 ```
 
 No path, no trailing slash. Redeploy after changing it. Do not prefix it with `VITE_`; it must not be exposed to the browser.

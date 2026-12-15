@@ -3,7 +3,7 @@
 Production-oriented API gateway, load balancer, and administrative control plane for the five domestic Cross Cart Global (`LCCG`) Render backends.
 
 - **Runtime:** Node.js 24 LTS (Docker), TypeScript, Express 5
-- **Service:** `LCCG-LB` / Render service name `lccg-lb` (live control plane: `https://lccg-main.onrender.com`)
+- **Service:** `LCCG-LB` / Render service name `lccg-lb` (live control plane: `https://cross-cart-local-load-balancer.onrender.com`)
 - **Region:** Oregon
 - **Port:** `10000`
 - **Health check:** `GET /healthz`
@@ -638,7 +638,7 @@ Never commit `.env` or any generated secret. The lockfiles are intentionally inc
 ```bash
 SMOKE_ADMIN_IDENTIFIER='admin@example.com' SMOKE_ADMIN_PASSWORD='...' \
 SMOKE_STATUS_TOKEN='...' \
-npm run smoke -- --url https://lccg-main.onrender.com
+npm run smoke -- --url https://cross-cart-local-load-balancer.onrender.com
 ```
 
 Do not use the admin password in shell history on shared machines; prefer a temporary environment or a password manager.
@@ -686,7 +686,7 @@ The dashboard is included in the Render Docker image at `/admin`, but it can als
 | `VITE_BASE_PATH` | `/` | Build-time public |
 | `VITE_ADMIN_API_ROOT` | `/api/gateway` | Build-time public |
 | `VITE_ADMIN_API_PROXY` | `1` | Build-time public |
-| `GATEWAY_ORIGIN` | `https://lccg-main.onrender.com` | Server-only function secret/config |
+| `GATEWAY_ORIGIN` | `https://cross-cart-local-load-balancer.onrender.com` | Server-only function secret/config |
 
 The browser calls `https://YOUR-ADMIN.vercel.app/api/gateway`; the function in `admin/api/gateway.js` relays only `/lb/admin/*` to the fixed Render gateway. It forwards cookies, CSRF and authorization headers, relays multiple `Set-Cookie` headers, strips browser Origin/Vercel headers, caps admin bodies at 1 MiB, and rejects paths outside `/lb/admin`.
 
@@ -701,7 +701,7 @@ Detailed guide: [`admin/README.md`](admin/README.md). After deploying, run the s
 Change frontend/environment API base URLs from individual `https://lccg*.onrender.com` hosts to:
 
 ```text
-https://YOUR-LCCG-LB.onrender.com
+https://cross-cart-local-load-balancer.onrender.com
 ```
 
 Keep the existing `/api/v1/...` paths and `Authorization`/`X-API-Key` headers exactly as they are. Known Cross Cart custom domains and live Vercel portals are allowed by default; add any new browser origin to `CORS_ORIGINS`.
@@ -812,7 +812,7 @@ This proves live backend connectivity, real health parsing, transparent proxying
 ### 16.4 Post-deploy smoke test
 
 ```bash
-npm run smoke -- --url https://YOUR-LCCG-LB.onrender.com \
+npm run smoke -- --url https://cross-cart-local-load-balancer.onrender.com \
   --status-token "$LB_STATUS_TOKEN"
 ```
 

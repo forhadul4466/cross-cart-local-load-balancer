@@ -24,7 +24,7 @@ services:
       - key: STATE_FILE
         value: /app/data/gateway-state.json
       - key: PUBLIC_BASE_URL
-        sync: false
+        value: https://cross-cart-local-load-balancer.onrender.com
       - key: CORS_ORIGINS
         sync: false
       - key: CORS_STRICT
