@@ -442,12 +442,16 @@ function parsePublicBaseUrl(value: string | undefined): string | null {
   return url.origin;
 }
 
+function isPlaceholderCredential(hash: string): boolean {
+  return /REPLACE_WITH|CHANGE_ME|EXAMPLE_ONLY/i.test(hash);
+}
+
 function validateCredential(
   label: string,
   hash: string,
   placeholderCheck: boolean
 ): void {
-  if (placeholderCheck && /REPLACE_WITH|CHANGE_ME|EXAMPLE_ONLY/i.test(hash)) {
+  if (placeholderCheck && isPlaceholderCredential(hash)) {
     throw new ConfigError(
       `${label} still contains a placeholder. Generate a real value before starting.`
     );
@@ -609,8 +613,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     data.ADMIN_JWT_SECRET_FILE,
     data.STATE_FILE
   );
-  validateCredential('ADMIN_PASSWORD_HASH', data.ADMIN_PASSWORD_HASH, true);
-  validateCredential('SUPER_ADMIN_PASSWORD_HASH', data.SUPER_ADMIN_PASSWORD_HASH, true);
+  // Local admin credentials are only used by the opt-in emergency break-glass
+  // login. When emergency login is disabled (the production default), normal
+  // login is delegated to the backend fleet, so an unset/placeholder local
+  // hash must not block deployment.
+  if (data.ADMIN_EMERGENCY_LOGIN) {
+    validateCredential('ADMIN_PASSWORD_HASH', data.ADMIN_PASSWORD_HASH, true);
+    validateCredential('SUPER_ADMIN_PASSWORD_HASH', data.SUPER_ADMIN_PASSWORD_HASH, true);
+  }
 
   if (data.ADMIN_USERNAME.toLowerCase() === data.SUPER_ADMIN_USERNAME.toLowerCase()) {
     throw new ConfigError('ADMIN_USERNAME and SUPER_ADMIN_USERNAME must be different');
@@ -641,6 +651,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const statusToken = rawStatusToken.length >= 24 ? rawStatusToken : null;
   const configWarnings: string[] = [];
   if (jwt.warning) configWarnings.push(jwt.warning);
+  if (
+    !data.ADMIN_EMERGENCY_LOGIN &&
+    (isPlaceholderCredential(data.ADMIN_PASSWORD_HASH) ||
+      isPlaceholderCredential(data.SUPER_ADMIN_PASSWORD_HASH))
+  ) {
+    configWarnings.push(
+      'Local ADMIN_PASSWORD_HASH/SUPER_ADMIN_PASSWORD_HASH placeholders are ignored because ADMIN_EMERGENCY_LOGIN=false. Set real scrypt hashes before enabling emergency login.'
+    );
+  }
   if (rawStatusToken && rawStatusToken.length < 24) {
     configWarnings.push(
       'LB_STATUS_TOKEN is shorter than 24 characters and has been disabled. Set a 32+ byte random status token, or leave it empty to require admin auth for /lb/status.'

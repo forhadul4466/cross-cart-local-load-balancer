@@ -285,7 +285,7 @@ The complete annotated list is in [`.env.example`](.env.example). Key variables:
 | `BACKEND_n_URL/ID/NAME/REGION/HEALTH_PATH/WEIGHT/ENABLED` | See `.env.example` | Central backend registry |
 | `BACKEND_SHARED_SECRET` | empty | Optional outbound `X-Gateway-Secret` to backends/health checks |
 | `LB_STRATEGY` | `ROUND_ROBIN` | `ROUND_ROBIN`, `WEIGHTED_ROUND_ROBIN`, `LEAST_CONNECTIONS` |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` | required | Emergency fallback account. Not used for normal login while `ADMIN_EMERGENCY_LOGIN=false` |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` | required (valid scrypt hash only when `ADMIN_EMERGENCY_LOGIN=true`) | Emergency fallback account. While `ADMIN_EMERGENCY_LOGIN=false` placeholder hashes are ignored with a configuration warning so they cannot block deployment |
 | `SUPER_ADMIN_USERNAME` / `SUPER_ADMIN_PASSWORD_HASH` | required | Emergency Super Admin fallback; must differ from the admin account |
 | `ADMIN_EMERGENCY_LOGIN` | `false` | Enables `POST /lb/admin/auth/emergency` for break-glass access only |
 | `BACKEND_AUTH_LOGIN_PATH` | `/api/v1/auth/login` | Backend fleet login endpoint |
@@ -326,7 +326,7 @@ The complete annotated list is in [`.env.example`](.env.example). Key variables:
 | `METRICS_RETENTION_MS` | `3600000` | In-memory chart retention |
 | `SHUTDOWN_TIMEOUT_MS` | `25000` | Graceful drain budget |
 
-Configuration is validated at boot. Placeholder credentials, invalid scrypt hashes, wildcard CORS, unsafe retry methods, duplicate backend IDs, and malformed URLs cause a fail-fast startup error. Secrets are never printed by the validator.
+Configuration is validated at boot. Placeholder emergency credentials and invalid scrypt hashes fail fast only when `ADMIN_EMERGENCY_LOGIN=true`; wildcard CORS, unsafe retry methods, duplicate backend IDs, and malformed URLs always cause a fail-fast startup error. Secrets are never printed by the validator.
 
 ---
 

@@ -13,7 +13,7 @@ The gateway validates all secrets and ranges. Common causes:
   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
   ```
   Set **Render → Environment → ADMIN_JWT_SECRET**, or leave it blank to use the generated file.
-- `ADMIN_PASSWORD_HASH` / `SUPER_ADMIN_PASSWORD_HASH` are placeholders or not scrypt format. Generate each with `npm run hash-password -- "..."` and paste only the `scrypt$...` hash.
+- `ADMIN_PASSWORD_HASH` / `SUPER_ADMIN_PASSWORD_HASH` are placeholders or not scrypt format while `ADMIN_EMERGENCY_LOGIN=true`. Generate each with `npm run hash-password -- "..."` and paste only the `scrypt$...` hash. When `ADMIN_EMERGENCY_LOGIN=false` (default), placeholder hashes are ignored with a startup warning and do not block deployment.
 - Admin and Super Admin usernames are identical.
 - `CORS_ORIGINS` contains `*` or a URL with a path.
 - `RETRY_METHODS` includes anything other than GET/HEAD.

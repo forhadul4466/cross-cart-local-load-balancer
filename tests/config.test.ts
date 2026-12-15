@@ -151,3 +151,41 @@ describe('domestic backend fleet', () => {
     expect(config.healthCheckAcceptedStatuses).toEqual(['healthy']);
   });
 });
+
+describe('emergency admin credential validation', () => {
+  it('allows placeholder admin hashes when emergency login is disabled', () => {
+    const config = loadConfig(
+      baseEnv({
+        ADMIN_PASSWORD_HASH: 'REPLACE_WITH_SCRYPT_HASH',
+        SUPER_ADMIN_PASSWORD_HASH: 'CHANGE_ME',
+        ADMIN_EMERGENCY_LOGIN: 'false'
+      })
+    );
+    expect(config.emergencyAdminLoginEnabled).toBe(false);
+    expect(
+      config.configWarnings.some((warning) => warning.includes('ADMIN_PASSWORD_HASH'))
+    ).toBe(true);
+  });
+
+  it('rejects placeholder admin hashes when emergency login is enabled', () => {
+    expect(() =>
+      loadConfig(
+        baseEnv({
+          ADMIN_PASSWORD_HASH: 'REPLACE_WITH_SCRYPT_HASH',
+          ADMIN_EMERGENCY_LOGIN: 'true'
+        })
+      )
+    ).toThrow(/ADMIN_PASSWORD_HASH still contains a placeholder/);
+  });
+
+  it('rejects malformed admin hashes when emergency login is enabled', () => {
+    expect(() =>
+      loadConfig(
+        baseEnv({
+          ADMIN_PASSWORD_HASH: 'not-a-scrypt-hash',
+          ADMIN_EMERGENCY_LOGIN: 'true'
+        })
+      )
+    ).toThrow(/ADMIN_PASSWORD_HASH must be a supported scrypt hash/);
+  });
+});
