@@ -138,7 +138,7 @@ No backend is enabled, healthy, and circuit-eligible.
 Curl the real health endpoint directly:
 
 ```bash
-curl -fsS https://lccg-1.onrender.com/health | jq
+curl -fsS https://cross-cart-global-domistic-courier-1-5phx.onrender.com/health | jq
 ```
 
 Do not bypass the gateway for business traffic; use this only for diagnosis.
@@ -317,7 +317,7 @@ curl -sS http://localhost:10000/lb/status \
   -H "X-Status-Token: $LB_STATUS_TOKEN" | jq
 
 # direct health contract diagnosis (not business traffic)
-curl -sS https://lccg-1.onrender.com/health | jq
+curl -sS https://cross-cart-global-domistic-courier-1-5phx.onrender.com/health | jq
 
 # validate configuration by starting the gateway
 node dist/server.js
